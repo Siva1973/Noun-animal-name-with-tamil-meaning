@@ -1,0 +1,694 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>100 Animals with Audio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    padding: 10px;
+    font-family: Arial, sans-serif;
+    background: #f0f6ff;
+  }
+  h1, .subtitle, #pageInfo, .top-controls {
+    text-align: center;
+  }
+  h1 {
+    margin: 5px 0;
+    font-size: 1.7rem;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    color: #444;
+  }
+  .top-controls {
+    margin-bottom: 10px;
+  }
+  .top-controls select {
+    padding: 6px 10px;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 1px solid #90a4ae;
+  }
+
+  #pageInfo {
+    margin: 8px 0;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+
+  .animal-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2 x 2 = 4 animals */
+    gap: 14px;
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+  }
+
+  .animal-card {
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    text-align: center;
+  }
+
+  /* BIGGER IMAGE */
+  .animal-image {
+    font-size: 4.2rem; 
+    margin-bottom: 6px;
+  }
+
+  .animal-name {
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #222;
+  }
+
+  .animal-name-tamil {
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    color: #880e4f;
+  }
+
+  .audio-btn {
+    background: #0288d1;
+    border: none;
+    color: white;
+    padding: 7px 14px;
+    font-size: 0.95rem;
+    border-radius: 24px;
+    cursor: pointer;
+  }
+  .audio-btn:hover {
+    background: #0277bd;
+  }
+
+  .nav-buttons {
+    text-align: center;
+    margin-top: 12px;
+  }
+  .nav-buttons button {
+    background: #3949ab;
+    color: white;
+    padding: 7px 14px;
+    margin: 4px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+  }
+  .nav-buttons button:disabled {
+    background: #b0bec5;
+  }
+
+  @media (max-width: 480px) {
+    .animal-container {
+      grid-template-columns: 1fr 1fr;
+    }
+    .animal-image {
+      font-size: 3.4rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Animals – Learn Names (100)</h1>
+<p class="subtitle">
+  Click 🔊 to hear the animal name • 4 animals per page<br>
+  தமிழ் அர்த்தம் (Tamil meaning) கீழே கொடுக்கப்பட்டுள்ளது
+</p>
+
+<div class="top-controls">
+  Category:
+  <select id="categoryFilter">
+    <option value="All">All</option>
+    <option value="Pet">Pets</option>
+    <option value="Farm">Farm Animals</option>
+    <option value="Wild">Wild Animals</option>
+    <option value="Bird">Birds</option>
+    <option value="Sea">Sea Animals</option>
+    <option value="Insect">Insects</option>
+    <option value="Reptile">Reptiles</option>
+    <option value="Amphibian">Amphibians</option>
+    <option value="Other">Others</option>
+  </select>
+</div>
+
+<p id="pageInfo">Page 1</p>
+
+<div class="animal-container" id="animalContainer"></div>
+
+<div class="nav-buttons">
+  <button id="prevBtn">Previous</button>
+  <button id="nextBtn">Next</button>
+</div>
+
+<script>
+const animals = [
+  { name: "Cat", emoji: "🐱", category: "Pet", tamil: "பூனை" },
+  { name: "Dog", emoji: "🐶", category: "Pet", tamil: "நாய்" },
+  { name: "Cow", emoji: "🐄", category: "Farm", tamil: "பசு" },
+  { name: "Goat", emoji: "🐐", category: "Farm", tamil: "ஆடு" },
+  { name: "Sheep", emoji: "🐑", category: "Farm", tamil: "செம்மறியாடு" },
+  { name: "Horse", emoji: "🐴", category: "Farm", tamil: "குதிரை" },
+  { name: "Pig", emoji: "🐷", category: "Farm", tamil: "பன்றி" },
+  { name: "Rabbit", emoji: "🐰", category: "Pet", tamil: "முயல்" },
+  { name: "Lion", emoji: "🦁", category: "Wild", tamil: "சிங்கம்" },
+  { name: "Tiger", emoji: "🐯", category: "Wild", tamil: "புலி" },
+
+  { name: "Elephant", emoji: "🐘", category: "Wild", tamil: "யானை" },
+  { name: "Monkey", emoji: "🐒", category: "Wild", tamil: "குரங்கு" },
+  { name: "Bear", emoji: "🐻", category: "Wild", tamil: "கரடி" },
+  { name: "Deer", emoji: "🦌", category: "Wild", tamil: "மான்" },
+  { name: "Fox", emoji: "🦊", category: "Wild", tamil: "நரி" },
+  { name: "Wolf", emoji: "🐺", category: "Wild", tamil: "ஒநாய்" },
+  { name: "Giraffe", emoji: "🦒", category: "Wild", tamil: "ஒட்டகச்சிவிங்கி" },
+  { name: "Zebra", emoji: "🦓", category: "Wild", tamil: "வரிக்குதிரை" },
+  { name: "Kangaroo", emoji: "🦘", category: "Wild", tamil: "கங்காரு" },
+  { name: "Panda", emoji: "🐼", category: "Wild", tamil: "பாண்டா" },
+
+  { name: "Koala", emoji: "🐨", category: "Wild", tamil: "கோஆலா" },
+  { name: "Camel", emoji: "🐪", category: "Farm", tamil: "ஒட்டகம்" },
+  { name: "Donkey", emoji: "🐴", category: "Farm", tamil: "கழுதை" },
+  { name: "Buffalo", emoji: "🐃", category: "Farm", tamil: "எருமை" },
+  { name: "Ox", emoji: "🐂", category: "Farm", tamil: "காளை" },
+  { name: "Hippopotamus", emoji: "🦛", category: "Wild", tamil: "நீர்யானை" },
+  { name: "Rhinoceros", emoji: "🦏", category: "Wild", tamil: "காண்டாமிருகம்" },
+  { name: "Squirrel", emoji: "🐿️", category: "Wild", tamil: "அணில்" },
+  { name: "Mouse", emoji: "🐭", category: "Other", tamil: "சுண்டெலி" },
+  { name: "Rat", emoji: "🐭", category: "Other", tamil: "எலி" },
+
+  { name: "Hedgehog", emoji: "🦔", category: "Wild", tamil: "முள்பன்றி" },
+  { name: "Bat", emoji: "🦇", category: "Wild", tamil: "வௌவால்" },
+  { name: "Frog", emoji: "🐸", category: "Amphibian", tamil: "தவளை" },
+  { name: "Toad", emoji: "🐸", category: "Amphibian", tamil: "தோடு தவளை" },
+  { name: "Crocodile", emoji: "🐊", category: "Reptile", tamil: "முதலை" },
+  { name: "Alligator", emoji: "🐊", category: "Reptile", tamil: "அலிகேட்டர்" },
+  { name: "Turtle", emoji: "🐢", category: "Reptile", tamil: "ஆமை" },
+  { name: "Tortoise", emoji: "🐢", category: "Reptile", tamil: "நில ஆமை" },
+  { name: "Snake", emoji: "🐍", category: "Reptile", tamil: "பாம்பு" },
+  { name: "Lizard", emoji: "🦎", category: "Reptile", tamil: "பல்லி" },
+
+  { name: "Chameleon", emoji: "🦎", category: "Reptile", tamil: "பச்சோந்தி" },
+  { name: "Eagle", emoji: "🦅", category: "Bird", tamil: "கழுகு" },
+  { name: "Owl", emoji: "🦉", category: "Bird", tamil: "ஆந்தை" },
+  { name: "Vulture", emoji: "🦅", category: "Bird", tamil: "பிணிக்கழுகு" },
+  { name: "Parrot", emoji: "🦜", category: "Bird", tamil: "கிளி" },
+  { name: "Pigeon", emoji: "🕊️", category: "Bird", tamil: "புறா" },
+  { name: "Sparrow", emoji: "🐦", category: "Bird", tamil: "சிட்டுக்குருவி" },
+  { name: "Peacock", emoji: "🦚", category: "Bird", tamil: "மயில்" },
+  { name: "Crow", emoji: "🐦", category: "Bird", tamil: "காகம்" },
+  { name: "Hen", emoji: "🐔", category: "Farm", tamil: "கோழி (பெண்)" },
+
+  { name: "Rooster", emoji: "🐓", category: "Farm", tamil: "சேவல்" },
+  { name: "Duck", emoji: "🦆", category: "Farm", tamil: "வாத்து" },
+  { name: "Goose", emoji: "🪿", category: "Farm", tamil: "அன்னப் பறவை" },
+  { name: "Turkey", emoji: "🦃", category: "Farm", tamil: "டர்கி" },
+  { name: "Swan", emoji: "🦢", category: "Bird", tamil: "அன்னம்" },
+  { name: "Penguin", emoji: "🐧", category: "Bird", tamil: "பென்குயின்" },
+  { name: "Flamingo", emoji: "🦩", category: "Bird", tamil: "பிங்க் நாரை" },
+  { name: "Dove", emoji: "🕊️", category: "Bird", tamil: "அமைதிப் புறா" },
+  { name: "Woodpecker", emoji: "🐦", category: "Bird", tamil: "மரங்கொத்தி" },
+  { name: "Kingfisher", emoji: "🐦", category: "Bird", tamil: "மீன்கொத்தி" },
+
+  { name: "Bee", emoji: "🐝", category: "Insect", tamil: "தேனீ" },
+  { name: "Ant", emoji: "🐜", category: "Insect", tamil: "எறும்பு" },
+  { name: "Butterfly", emoji: "🦋", category: "Insect", tamil: "வண்ணத்துப்பூச்சி" },
+  { name: "Mosquito", emoji: "🦟", category: "Insect", tamil: "கொசு" },
+  { name: "Housefly", emoji: "🪰", category: "Insect", tamil: "ஈ" },
+  { name: "Dragonfly", emoji: "🐞", category: "Insect", tamil: "தட்டான்" },
+  { name: "Grasshopper", emoji: "🦗", category: "Insect", tamil: "வெட்டுக்கிளி" },
+  { name: "Ladybird", emoji: "🐞", category: "Insect", tamil: "லேடிபேர்டு பூச்சி" },
+  { name: "Spider", emoji: "🕷️", category: "Other", tamil: "சிலந்தி" },
+  { name: "Scorpion", emoji: "🦂", category: "Other", tamil: "தேள்" },
+
+  { name: "Crab", emoji: "🦀", category: "Sea", tamil: "நண்டு" },
+  { name: "Lobster", emoji: "🦞", category: "Sea", tamil: "இறால் நண்டு" },
+  { name: "Shrimp", emoji: "🦐", category: "Sea", tamil: "இறால்" },
+  { name: "Starfish", emoji: "⭐", category: "Sea", tamil: "நட்சத்திர மீன்" },
+  { name: "Jellyfish", emoji: "🐙", category: "Sea", tamil: "ஜெல்லி மீன்" },
+  { name: "Octopus", emoji: "🐙", category: "Sea", tamil: "ஆக்டோபஸ்" },
+  { name: "Squid", emoji: "🦑", category: "Sea", tamil: "கணவா" },
+  { name: "Seal", emoji: "🦭", category: "Sea", tamil: "சீல் (கடல் நாய்)" },
+  { name: "Walrus", emoji: "🦭", category: "Sea", tamil: "வால்ரஸ்" },
+  { name: "Dolphin", emoji: "🐬", category: "Sea", tamil: "டால்பின்" },
+
+  { name: "Whale", emoji: "🐋", category: "Sea", tamil: "திமிங்கலம்" },
+  { name: "Shark", emoji: "🦈", category: "Sea", tamil: "சுறா" },
+  { name: "Goldfish", emoji: "🐟", category: "Sea", tamil: "பொன் மீன்" },
+  { name: "Salmon", emoji: "🐟", category: "Sea", tamil: "சால்மன் மீன்" },
+  { name: "Seahorse", emoji: "🐠", category: "Sea", tamil: "கடல் குதிரை" },
+  { name: "Snail", emoji: "🐌", category: "Other", tamil: "நத்தி" },
+  { name: "Earthworm", emoji: "🪱", category: "Other", tamil: "மண்புழு" },
+  { name: "Leech", emoji: "🪱", category: "Other", tamil: "பிழுக்கு" },
+  { name: "Slug", emoji: "🐌", category: "Other", tamil: "சிப்பி இல்லா நத்தி" },
+  { name: "Mole", emoji: "🐹", category: "Other", tamil: "மண் எலி" },
+
+  { name: "Otter", emoji: "🦦", category: "Wild", tamil: "நீர்நாய்" },
+  { name: "Raccoon", emoji: "🦝", category: "Wild", tamil: "ராக்கூன்" },
+  { name: "Hare", emoji: "🐇", category: "Wild", tamil: "காட்டுமுயல்" },
+  { name: "Yak", emoji: "🐂", category: "Farm", tamil: "யாக்" },
+  { name: "Hyena", emoji: "🐕", category: "Wild", tamil: "குறட்டுநாய்" },
+  { name: "Jackal", emoji: "🐕", category: "Wild", tamil: "நரிக்குறவன்" },
+  { name: "Bison", emoji: "🐃", category: "Wild", tamil: "காட்டு எருமை" },
+  { name: "Antelope", emoji: "🦌", category: "Wild", tamil: "அண்டிலோப் (மான் வகை)" },
+  { name: "Porcupine", emoji: "🦔", category: "Wild", tamil: "முள்ளம்பன்றி" },
+  { name: "Chimpanzee", emoji: "🦍", category: "Wild", tamil: "கிம்பான்சி" }
+];
+
+const animalsPerPage = 4;
+let currentPage = 1;
+let currentCategory = "All";
+
+const container = document.getElementById("animalContainer");
+const pageInfo = document.getElementById("pageInfo");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const categoryFilter = document.getElementById("categoryFilter");
+
+function speakName(name) {
+  if ("speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(name);
+    u.lang = "en-US";
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function getFilteredAnimals() {
+  if (currentCategory === "All") return animals;
+  return animals.filter(a => a.category === currentCategory);
+}
+
+function renderPage(page) {
+  const filtered = getFilteredAnimals();
+  const totalPages = Math.ceil(filtered.length / animalsPerPage);
+
+  if (page < 1) page = 1;
+  if (page > totalPages) page = totalPages;
+  currentPage = page;
+
+  container.innerHTML = "";
+  const start = (currentPage - 1) * animalsPerPage;
+  const pageAnimals = filtered.slice(start, start + animalsPerPage);
+
+  pageAnimals.forEach(animal => {
+    const card = document.createElement("div");
+    card.className = "animal-card";
+
+    card.innerHTML = `
+      <div class="animal-image">${animal.emoji}</div>
+      <div class="animal-name">${animal.name}</div>
+      <div class="animal-name-tamil">தமிழ்: ${animal.tamil}</div>
+      <button class="audio-btn" onclick="speakName('${animal.name}')">🔊 Play</button>
+    `;
+
+    container.appendChild(card);
+  });
+
+  pageInfo.textContent = `Page ${currentPage} of ${totalPages} • ${filtered.length} animals`;
+  prevBtn.disabled = currentPage === 1;
+  nextBtn.disabled = currentPage === totalPages;
+}
+
+prevBtn.onclick = () => renderPage(currentPage - 1);
+nextBtn.onclick = () => renderPage(currentPage + 1);
+categoryFilter.onchange = () => {
+  currentCategory = categoryFilter.value;
+  renderPage(1);
+};
+
+// First load
+renderPage(1);
+</script>
+
+</body>
+</html>
+If you want, next step I can also add Tamil voice audio button (🔊 தமிழ்) in each card in addition to English.
+
+
+
+
+
+
+
+You said:
+yes
+
+
+ChatGPT said:
+
+Thought for 13s
+Here’s the updated full code with both English and Tamil audio buttons for each animal, plus the Tamil meaning text.
+Just copy–paste into Notepad++ and save as animals_tamil_audio.html with Encoding → UTF-8.
+
+html
+Copy code
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>100 Animals with Audio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin: 0;
+    padding: 10px;
+    font-family: Arial, sans-serif;
+    background: #f0f6ff;
+  }
+  h1, .subtitle, #pageInfo, .top-controls {
+    text-align: center;
+  }
+  h1 {
+    margin: 5px 0;
+    font-size: 1.7rem;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    margin-bottom: 10px;
+    color: #444;
+  }
+  .top-controls {
+    margin-bottom: 10px;
+  }
+  .top-controls select {
+    padding: 6px 10px;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 1px solid #90a4ae;
+  }
+
+  #pageInfo {
+    margin: 8px 0;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+
+  .animal-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2 x 2 = 4 animals */
+    gap: 14px;
+    width: 100%;
+    max-width: 650px;
+    margin: auto;
+  }
+
+  .animal-card {
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    text-align: center;
+  }
+
+  /* BIGGER IMAGE */
+  .animal-image {
+    font-size: 4.2rem; 
+    margin-bottom: 6px;
+  }
+
+  .animal-name {
+    font-size: 1.25rem;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: #222;
+  }
+
+  .animal-name-tamil {
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    color: #880e4f;
+  }
+
+  .audio-btn {
+    background: #0288d1;
+    border: none;
+    color: white;
+    padding: 7px 14px;
+    font-size: 0.95rem;
+    border-radius: 24px;
+    cursor: pointer;
+  }
+  .audio-btn:hover {
+    background: #0277bd;
+  }
+  .audio-btn + .audio-btn {
+    margin-left: 6px;
+  }
+
+  .nav-buttons {
+    text-align: center;
+    margin-top: 12px;
+  }
+  .nav-buttons button {
+    background: #3949ab;
+    color: white;
+    padding: 7px 14px;
+    margin: 4px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    border: none;
+    cursor: pointer;
+  }
+  .nav-buttons button:disabled {
+    background: #b0bec5;
+  }
+
+  @media (max-width: 480px) {
+    .animal-container {
+      grid-template-columns: 1fr 1fr;
+    }
+    .animal-image {
+      font-size: 3.4rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Animals – Learn Names (100)</h1>
+<p class="subtitle">
+  Click 🔊 to hear the animal name • 4 animals per page<br>
+  தமிழ் அர்த்தம் (Tamil meaning) மற்றும் தமிழ் ஒலி உடன்
+</p>
+
+<div class="top-controls">
+  Category:
+  <select id="categoryFilter">
+    <option value="All">All</option>
+    <option value="Pet">Pets</option>
+    <option value="Farm">Farm Animals</option>
+    <option value="Wild">Wild Animals</option>
+    <option value="Bird">Birds</option>
+    <option value="Sea">Sea Animals</option>
+    <option value="Insect">Insects</option>
+    <option value="Reptile">Reptiles</option>
+    <option value="Amphibian">Amphibians</option>
+    <option value="Other">Others</option>
+  </select>
+</div>
+
+<p id="pageInfo">Page 1</p>
+
+<div class="animal-container" id="animalContainer"></div>
+
+<div class="nav-buttons">
+  <button id="prevBtn">Previous</button>
+  <button id="nextBtn">Next</button>
+</div>
+
+<script>
+const animals = [
+  { name: "Cat", emoji: "🐱", category: "Pet", tamil: "பூனை" },
+  { name: "Dog", emoji: "🐶", category: "Pet", tamil: "நாய்" },
+  { name: "Cow", emoji: "🐄", category: "Farm", tamil: "பசு" },
+  { name: "Goat", emoji: "🐐", category: "Farm", tamil: "ஆடு" },
+  { name: "Sheep", emoji: "🐑", category: "Farm", tamil: "செம்மறியாடு" },
+  { name: "Horse", emoji: "🐴", category: "Farm", tamil: "குதிரை" },
+  { name: "Pig", emoji: "🐷", category: "Farm", tamil: "பன்றி" },
+  { name: "Rabbit", emoji: "🐰", category: "Pet", tamil: "முயல்" },
+  { name: "Lion", emoji: "🦁", category: "Wild", tamil: "சிங்கம்" },
+  { name: "Tiger", emoji: "🐯", category: "Wild", tamil: "புலி" },
+
+  { name: "Elephant", emoji: "🐘", category: "Wild", tamil: "யானை" },
+  { name: "Monkey", emoji: "🐒", category: "Wild", tamil: "குரங்கு" },
+  { name: "Bear", emoji: "🐻", category: "Wild", tamil: "கரடி" },
+  { name: "Deer", emoji: "🦌", category: "Wild", tamil: "மான்" },
+  { name: "Fox", emoji: "🦊", category: "Wild", tamil: "நரி" },
+  { name: "Wolf", emoji: "🐺", category: "Wild", tamil: "ஒநாய்" },
+  { name: "Giraffe", emoji: "🦒", category: "Wild", tamil: "ஒட்டகச்சிவிங்கி" },
+  { name: "Zebra", emoji: "🦓", category: "Wild", tamil: "வரிக்குதிரை" },
+  { name: "Kangaroo", emoji: "🦘", category: "Wild", tamil: "கங்காரு" },
+  { name: "Panda", emoji: "🐼", category: "Wild", tamil: "பாண்டா" },
+
+  { name: "Koala", emoji: "🐨", category: "Wild", tamil: "கோஆலா" },
+  { name: "Camel", emoji: "🐪", category: "Farm", tamil: "ஒட்டகம்" },
+  { name: "Donkey", emoji: "🐴", category: "Farm", tamil: "கழுதை" },
+  { name: "Buffalo", emoji: "🐃", category: "Farm", tamil: "எருமை" },
+  { name: "Ox", emoji: "🐂", category: "Farm", tamil: "காளை" },
+  { name: "Hippopotamus", emoji: "🦛", category: "Wild", tamil: "நீர்யானை" },
+  { name: "Rhinoceros", emoji: "🦏", category: "Wild", tamil: "காண்டாமிருகம்" },
+  { name: "Squirrel", emoji: "🐿️", category: "Wild", tamil: "அணில்" },
+  { name: "Mouse", emoji: "🐭", category: "Other", tamil: "சுண்டெலி" },
+  { name: "Rat", emoji: "🐭", category: "Other", tamil: "எலி" },
+
+  { name: "Hedgehog", emoji: "🦔", category: "Wild", tamil: "முள்பன்றி" },
+  { name: "Bat", emoji: "🦇", category: "Wild", tamil: "வௌவால்" },
+  { name: "Frog", emoji: "🐸", category: "Amphibian", tamil: "தவளை" },
+  { name: "Toad", emoji: "🐸", category: "Amphibian", tamil: "தோடு தவளை" },
+  { name: "Crocodile", emoji: "🐊", category: "Reptile", tamil: "முதலை" },
+  { name: "Alligator", emoji: "🐊", category: "Reptile", tamil: "அலிகேட்டர்" },
+  { name: "Turtle", emoji: "🐢", category: "Reptile", tamil: "ஆமை" },
+  { name: "Tortoise", emoji: "🐢", category: "Reptile", tamil: "நில ஆமை" },
+  { name: "Snake", emoji: "🐍", category: "Reptile", tamil: "பாம்பு" },
+  { name: "Lizard", emoji: "🦎", category: "Reptile", tamil: "பல்லி" },
+
+  { name: "Chameleon", emoji: "🦎", category: "Reptile", tamil: "பச்சோந்தி" },
+  { name: "Eagle", emoji: "🦅", category: "Bird", tamil: "கழுகு" },
+  { name: "Owl", emoji: "🦉", category: "Bird", tamil: "ஆந்தை" },
+  { name: "Vulture", emoji: "🦅", category: "Bird", tamil: "பிணிக்கழுகு" },
+  { name: "Parrot", emoji: "🦜", category: "Bird", tamil: "கிளி" },
+  { name: "Pigeon", emoji: "🕊️", category: "Bird", tamil: "புறா" },
+  { name: "Sparrow", emoji: "🐦", category: "Bird", tamil: "சிட்டுக்குருவி" },
+  { name: "Peacock", emoji: "🦚", category: "Bird", tamil: "மயில்" },
+  { name: "Crow", emoji: "🐦", category: "Bird", tamil: "காகம்" },
+  { name: "Hen", emoji: "🐔", category: "Farm", tamil: "கோழி (பெண்)" },
+
+  { name: "Rooster", emoji: "🐓", category: "Farm", tamil: "சேவல்" },
+  { name: "Duck", emoji: "🦆", category: "Farm", tamil: "வாத்து" },
+  { name: "Goose", emoji: "🪿", category: "Farm", tamil: "அன்னப் பறவை" },
+  { name: "Turkey", emoji: "🦃", category: "Farm", tamil: "டர்கி" },
+  { name: "Swan", emoji: "🦢", category: "Bird", tamil: "அன்னம்" },
+  { name: "Penguin", emoji: "🐧", category: "Bird", tamil: "பென்குயின்" },
+  { name: "Flamingo", emoji: "🦩", category: "Bird", tamil: "பிங்க் நாரை" },
+  { name: "Dove", emoji: "🕊️", category: "Bird", tamil: "அமைதிப் புறா" },
+  { name: "Woodpecker", emoji: "🐦", category: "Bird", tamil: "மரங்கொத்தி" },
+  { name: "Kingfisher", emoji: "🐦", category: "Bird", tamil: "மீன்கொத்தி" },
+
+  { name: "Bee", emoji: "🐝", category: "Insect", tamil: "தேனீ" },
+  { name: "Ant", emoji: "🐜", category: "Insect", tamil: "எறும்பு" },
+  { name: "Butterfly", emoji: "🦋", category: "Insect", tamil: "வண்ணத்துப்பூச்சி" },
+  { name: "Mosquito", emoji: "🦟", category: "Insect", tamil: "கொசு" },
+  { name: "Housefly", emoji: "🪰", category: "Insect", tamil: "ஈ" },
+  { name: "Dragonfly", emoji: "🐞", category: "Insect", tamil: "தட்டான்" },
+  { name: "Grasshopper", emoji: "🦗", category: "Insect", tamil: "வெட்டுக்கிளி" },
+  { name: "Ladybird", emoji: "🐞", category: "Insect", tamil: "லேடிபேர்டு பூச்சி" },
+  { name: "Spider", emoji: "🕷️", category: "Other", tamil: "சிலந்தி" },
+  { name: "Scorpion", emoji: "🦂", category: "Other", tamil: "தேள்" },
+
+  { name: "Crab", emoji: "🦀", category: "Sea", tamil: "நண்டு" },
+  { name: "Lobster", emoji: "🦞", category: "Sea", tamil: "இறால் நண்டு" },
+  { name: "Shrimp", emoji: "🦐", category: "Sea", tamil: "இறால்" },
+  { name: "Starfish", emoji: "⭐", category: "Sea", tamil: "நட்சத்திர மீன்" },
+  { name: "Jellyfish", emoji: "🐙", category: "Sea", tamil: "ஜெல்லி மீன்" },
+  { name: "Octopus", emoji: "🐙", category: "Sea", tamil: "ஆக்டோபஸ்" },
+  { name: "Squid", emoji: "🦑", category: "Sea", tamil: "கணவா" },
+  { name: "Seal", emoji: "🦭", category: "Sea", tamil: "சீல் (கடல் நாய்)" },
+  { name: "Walrus", emoji: "🦭", category: "Sea", tamil: "வால்ரஸ்" },
+  { name: "Dolphin", emoji: "🐬", category: "Sea", tamil: "டால்பின்" },
+
+  { name: "Whale", emoji: "🐋", category: "Sea", tamil: "திமிங்கலம்" },
+  { name: "Shark", emoji: "🦈", category: "Sea", tamil: "சுறா" },
+  { name: "Goldfish", emoji: "🐟", category: "Sea", tamil: "பொன் மீன்" },
+  { name: "Salmon", emoji: "🐟", category: "Sea", tamil: "சால்மன் மீன்" },
+  { name: "Seahorse", emoji: "🐠", category: "Sea", tamil: "கடல் குதிரை" },
+  { name: "Snail", emoji: "🐌", category: "Other", tamil: "நத்தி" },
+  { name: "Earthworm", emoji: "🪱", category: "Other", tamil: "மண்புழு" },
+  { name: "Leech", emoji: "🪱", category: "Other", tamil: "பிழுக்கு" },
+  { name: "Slug", emoji: "🐌", category: "Other", tamil: "சிப்பி இல்லா நத்தி" },
+  { name: "Mole", emoji: "🐹", category: "Other", tamil: "மண் எலி" },
+
+  { name: "Otter", emoji: "🦦", category: "Wild", tamil: "நீர்நாய்" },
+  { name: "Raccoon", emoji: "🦝", category: "Wild", tamil: "ராக்கூன்" },
+  { name: "Hare", emoji: "🐇", category: "Wild", tamil: "காட்டுமுயல்" },
+  { name: "Yak", emoji: "🐂", category: "Farm", tamil: "யாக்" },
+  { name: "Hyena", emoji: "🐕", category: "Wild", tamil: "குறட்டுநாய்" },
+  { name: "Jackal", emoji: "🐕", category: "Wild", tamil: "நரிக்குறவன்" },
+  { name: "Bison", emoji: "🐃", category: "Wild", tamil: "காட்டு எருமை" },
+  { name: "Antelope", emoji: "🦌", category: "Wild", tamil: "அண்டிலோப் (மான் வகை)" },
+  { name: "Porcupine", emoji: "🦔", category: "Wild", tamil: "முள்ளம்பன்றி" },
+  { name: "Chimpanzee", emoji: "🦍", category: "Wild", tamil: "கிம்பான்சி" }
+];
+
+const animalsPerPage = 4;
+let currentPage = 1;
+let currentCategory = "All";
+
+const container = document.getElementById("animalContainer");
+const pageInfo = document.getElementById("pageInfo");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const categoryFilter = document.getElementById("categoryFilter");
+
+function speakText(text, lang) {
+  if ("speechSynthesis" in window) {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang; // "en-US" or "ta-IN"
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function getFilteredAnimals() {
+  if (currentCategory === "All") return animals;
+  return animals.filter(a => a.category === currentCategory);
+}
+
+function renderPage(page) {
+  const filtered = getFilteredAnimals();
+  const totalPages = Math.ceil(filtered.length / animalsPerPage);
+
+  if (page < 1) page = 1;
+  if (page > totalPages) page = totalPages;
+  currentPage = page;
+
+  container.innerHTML = "";
+  const start = (currentPage - 1) * animalsPerPage;
+  const pageAnimals = filtered.slice(start, start + animalsPerPage);
+
+  pageAnimals.forEach(animal => {
+    const card = document.createElement("div");
+    card.className = "animal-card";
+
+    card.innerHTML = `
+      <div class="animal-image">${animal.emoji}</div>
+      <div class="animal-name">${animal.name}</div>
+      <div class="animal-name-tamil">தமிழ்: ${animal.tamil}</div>
+      <div>
+        <button class="audio-btn audio-en">🔊 English</button>
+        <button class="audio-btn audio-ta">🔊 தமிழ்</button>
+      </div>
+    `;
+
+    const enBtn = card.querySelector(".audio-en");
+    const taBtn = card.querySelector(".audio-ta");
+
+    enBtn.addEventListener("click", () => speakText(animal.name, "en-US"));
+    taBtn.addEventListener("click", () => speakText(animal.tamil, "ta-IN"));
+
+    container.appendChild(card);
+  });
+
+  pageInfo.textContent = `Page ${currentPage} of ${totalPages} • ${filtered.length} animals`;
+  prevBtn.disabled = currentPage === 1;
+  nextBtn.disabled = currentPage === totalPages;
+}
+
+prevBtn.onclick = () => renderPage(currentPage - 1);
+nextBtn.onclick = () => renderPage(currentPage + 1);
+categoryFilter.onchange = () => {
+  currentCategory = categoryFilter.value;
+  renderPage(1);
+};
+
+// First load
+renderPage(1);
+</script>
+
+</body>
+</html>
